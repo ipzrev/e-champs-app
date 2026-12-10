@@ -18,7 +18,8 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 64px;
-  width: 393px;
+  width: 100%;
+  max-width: 393px;
   min-height: 100dvh;
   padding-inline: 16px;
 }
@@ -46,24 +47,6 @@ h2 {
   width: 100%;
 }
 
-.ghost-btn {
-  border: 1px solid #cfcfcf;
-  border-radius: 999px;
-  background-color: transparent;
-  padding-block: 20px;
-  color: #111111;
-  font-family: "Inter";
-  font-weight: 600;
-  font-size: 16px;
-  width: 100%;
-}
-
-.ghost-btn:active {
-  border: 1px solid #a0a0a0;
-  transition-duration: 0.08s;
-  transform: scale(0.96);
-}
-
 .main-content {
   padding-top: 200px;
   display: flex;
@@ -79,21 +62,34 @@ h2 {
   gap: 32px;
 }
 
-/** AI **/
+.ghost-btn {
+  width: 100%;
+  border: 1px solid #cfcfcf;
+  border-radius: 999px;
+  background-color: transparent;
+  padding-block: 20px;
+  color: #111111;
+  font-family: "Inter";
+  font-weight: 600;
+  font-size: 16px;
 
-button {
-  -webkit-tap-highlight-color: transparent;
   -webkit-appearance: none;
   appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+
+  transition: border-color 0.08s ease;
 }
 
-.ghost-btn,
-.ghost-btn:active,
+.ghost-btn:active {
+  background-color: transparent;
+  border-color: #a0a0a0;
+}
+
 .ghost-btn:focus {
   background-color: transparent;
 }
 
-.ghost-btn:focus-visible {
-  outline: 2px solid #a0a0a0;
-  outline-offset: 4px;
+.ghost-btn:focus:not(:focus-visible) {
+  outline: none;
 }
