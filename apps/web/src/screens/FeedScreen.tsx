@@ -55,7 +55,7 @@ export function FeedScreen() {
   return (
     <Screen
       title="Старты"
-      left={<Logo height={22} />}
+      left={<Logo height={24} />}
     >
       {isDemo && !bannerHidden && (
         <div className="banner">
