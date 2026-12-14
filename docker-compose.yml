@@ -1,0 +1,37 @@
+# Запуск на своём сервере с HTTPS (Telegram и MAX требуют HTTPS):
+#   1. Направьте A-запись домена на сервер.
+#   2. cp .env.example .env и заполните (DOMAIN, токены ботов, платежи).
+#   3. docker compose up -d --build
+#   4. docker compose exec app node apps/server/dist/setup-bots.js   — вебхуки и кнопка меню ботов
+services:
+  app:
+    build:
+      context: .
+      args:
+        VITE_TG_APP_LINK: ${VITE_TG_APP_LINK:-}
+        VITE_MAX_APP_LINK: ${VITE_MAX_APP_LINK:-}
+    env_file: .env
+    environment:
+      PUBLIC_URL: https://${DOMAIN}
+      WEB_APP_URL: https://${DOMAIN}/
+    volumes:
+      - data:/data
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  data:
+  caddy_data:
