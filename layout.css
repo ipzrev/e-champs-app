@@ -1,0 +1,95 @@
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 64px;
+  width: 100%;
+  max-width: 393px;
+  min-height: 100dvh;
+  padding-inline: 16px;
+}
+
+.img-logo {
+  width: 132px;
+}
+
+a {
+  color: #a0a0a0;
+  font-family: "Inter";
+  text-decoration: none;
+}
+
+h2 {
+  font-family: "Montserrat";
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 130%;
+}
+
+.divider {
+  height: 1px;
+  background-color: #e8e8e8;
+  width: 100%;
+}
+
+.main-content {
+  padding-top: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  align-items: center;
+}
+
+.links {
+  padding-bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.ghost-btn {
+  width: 100%;
+  border: 1px solid #cfcfcf;
+  border-radius: 999px;
+  background-color: transparent;
+  padding-block: 20px;
+  color: #111111;
+  font-family: "Inter";
+  font-weight: 600;
+  font-size: 16px;
+
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+
+  transition: border-color 0.08s ease;
+}
+
+.ghost-btn:active {
+  background-color: transparent;
+  border-color: #a0a0a0;
+}
+
+.ghost-btn:focus {
+  background-color: transparent;
+}
+
+.ghost-btn:focus:not(:focus-visible) {
+  outline: none;
+}
