@@ -26,8 +26,8 @@ test('пружина с отскоком перелетает цель, smooth �
     maxBouncy = Math.max(maxBouncy, springPosition(SPRINGS.bouncy, t));
     maxSmooth = Math.max(maxSmooth, springPosition(SPRINGS.standard, t));
   }
-  // bounce 0.25 → ζ = 0.75 → перелёт e^(−πζ/√(1−ζ²)) ≈ 2.8 %
-  assert.ok(maxBouncy > 1.025 && maxBouncy < 1.032);
+  // bounce 0.15 → ζ = 0.85 → перелёт e^(−πζ/√(1−ζ²)) ≈ 0.63 %
+  assert.ok(maxBouncy > 1.005 && maxBouncy < 1.008);
   assert.ok(maxSmooth <= 1.0001);
 });
 

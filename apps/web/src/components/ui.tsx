@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from 'react';
+import { platform } from '@/platform';
+import { prefersReducedMotion, SpringLoop, SPRINGS, SpringValue } from '@/lib/spring';
 import type { PaymentStatus, PublicUser, RegistrationStatus } from '@echamps/shared';
 import { initials, fullName } from '@/lib/format';
 import { Icon, type IconName } from './Icon';
@@ -114,7 +116,7 @@ export function EmptyState({
       </div>
       <div className="empty__title">{title}</div>
       {text && <p className="empty__text">{text}</p>}
-      {action}
+      {action && <div className="empty__action">{action}</div>}
     </div>
   );
 }
@@ -143,6 +145,11 @@ export function Skeleton({ width = '100%', height = 16, radius }: { width?: numb
 
 // ---------- Сегментированный переключатель ----------
 
+/**
+ * Переключатель в духе iOS: плашка переезжает пружиной bouncy (той же, что линза меню),
+ * её можно вести пальцем — тогда она следует пружиной interactive и при отпускании
+ * встаёт на ближайший пункт. За края плашка не выходит.
+ */
 export function Segmented<T extends string>({
   value,
   options,
@@ -155,26 +162,122 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [thumb, setThumb] = useState<{ x: number; w: number } | null>(null);
-  const index = options.findIndex((o) => o.value === value);
+  const thumbRef = useRef<HTMLSpanElement>(null);
+  const [width, setWidth] = useState(0);
+  const [hover, setHover] = useState<number | null>(null);
+  const n = options.length;
+  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const cell = Math.max(0, (width - 4) / n);
+  const reduce = prefersReducedMotion();
+
+  const x = useMemo(() => new SpringValue(0, SPRINGS.bouncy), []);
+  const loop = useMemo(
+    () =>
+      new SpringLoop([x], () => {
+        const el = thumbRef.current;
+        if (!el) return;
+        const max = cell * (n - 1);
+        el.style.transform = `translateX(${Math.max(0, Math.min(max, x.value)).toFixed(2)}px)`;
+      }),
+    [x, cell, n],
+  );
+  useEffect(() => () => loop.stop(), [loop]);
+
   useLayoutEffect(() => {
-    const el = ref.current?.querySelectorAll('button')[index] as HTMLElement | undefined;
-    if (el) setThumb({ x: el.offsetLeft - 3, w: el.offsetWidth });
-  }, [index, options.length]);
+    const el = ref.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setWidth(el.offsetWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const drag = useRef<{ id: number; startX: number; moved: boolean; last: number } | null>(null);
+  const placed = useRef(false);
+
+  // Смена значения или ширины — плашка едет к пункту (первый раз — без анимации)
+  useLayoutEffect(() => {
+    if (!cell || drag.current) return;
+    if (!placed.current) {
+      placed.current = true;
+      x.value = x.target = index * cell;
+      x.velocity = 0;
+      if (thumbRef.current) thumbRef.current.style.transform = `translateX(${(index * cell).toFixed(2)}px)`;
+      return;
+    }
+    x.params = reduce ? SPRINGS.standard : SPRINGS.bouncy;
+    x.target = index * cell;
+    loop.kick();
+  }, [index, cell, x, loop, reduce]);
+
+  const at = (clientX: number) => {
+    const r = ref.current!.getBoundingClientRect();
+    return Math.max(0, Math.min(cell * (n - 1), clientX - r.left - 2 - cell / 2));
+  };
+
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (!cell || e.button > 0) return;
+    const r = ref.current!.getBoundingClientRect();
+    const hit = Math.floor((e.clientX - r.left - 2) / cell);
+    // Вести можно только саму плашку; по другому пункту — обычное нажатие
+    if (hit !== index) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id: e.pointerId, startX: e.clientX, moved: false, last: index };
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.moved && Math.abs(e.clientX - d.startX) < 4) return;
+    d.moved = true;
+    x.params = reduce ? SPRINGS.standard : SPRINGS.interactive;
+    x.target = at(e.clientX);
+    const i = Math.round(x.target / cell);
+    if (i !== d.last) {
+      d.last = i;
+      setHover(i);
+      platform.haptic.selection();
+    }
+    loop.kick();
+  };
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    setHover(null);
+    if (!d.moved) return;
+    const i = Math.round(x.target / cell);
+    x.params = reduce ? SPRINGS.standard : SPRINGS.bouncy;
+    x.target = i * cell;
+    loop.kick();
+    if (i !== index) onChange(options[i]!.value);
+  };
+
+  const shown = hover ?? index;
   return (
-    <div className="segmented" role="group" aria-label={label} ref={ref}>
-      {thumb && (
-        <span
-          className="segmented__thumb"
-          style={{
-            width: thumb.w,
-            transform: `translateX(${thumb.x}px)`,
-            transition: 'transform var(--push-duration) var(--push-easing), width 0.2s',
+    <div
+      className="segmented"
+      role="group"
+      aria-label={label}
+      ref={ref}
+      onPointerDown={onDown}
+      onPointerMove={onMove}
+      onPointerUp={onUp}
+      onPointerCancel={onUp}
+    >
+      {cell > 0 && <span ref={thumbRef} className="segmented__thumb" style={{ width: cell }} aria-hidden="true" />}
+      {options.map((o, i) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={o.value === value}
+          data-active={i === shown || undefined}
+          onClick={() => {
+            if (drag.current?.moved) return;
+            if (o.value !== value) {
+              platform.haptic.selection();
+              onChange(o.value);
+            }
           }}
-        />
-      )}
-      {options.map((o) => (
-        <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+        >
           {o.label}
         </button>
       ))}

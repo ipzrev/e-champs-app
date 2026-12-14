@@ -5,6 +5,7 @@ import { glassMap, supportsSvgBackdrop } from '@/lib/glassOptics';
 import { prefersReducedMotion, SpringLoop, SPRINGS, SpringValue } from '@/lib/spring';
 import { Icon, type IconName } from './Icon';
 import { Avatar } from './ui';
+import { initials } from '@/lib/format';
 
 export interface TabItem {
   key: string;
@@ -197,17 +198,22 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
     return {
       bar: glassMap(width, height, 14, 9),
       lens: glassMap(W, height - 8, 20, 12, 0.1),
-      round: glassMap(height, height, 16, 10),
+      // Те же параметры края, что у капсулы: один материал на всех кнопках меню
+      round: glassMap(height, height, 14, 9),
     };
   }, [svgOk, width, height, W]);
 
   const p = Math.max(0, Math.min(1.2, springs.press.value));
-  const k = reduce ? 0 : Math.min(Math.abs(springs.x.velocity) / 2600, 0.22);
+  // Растяжение линзы по скорости — сдержанное, чтобы переход не казался резким
+  const k = reduce ? 0 : Math.min(Math.abs(springs.x.velocity) / 3600, 0.1);
+  // Линза никогда не выходит за края капсулы: перелёт пружины у крайних разделов срезается
+  const maxX = W * (tabs.length - 1);
+  const lensX = Math.max(0, Math.min(maxX, springs.x.value));
   const grow = 1 + 0.18 * springs.press.value;
   const sx = (1 + k) * grow;
   const sy = (1 / (1 + k)) * grow;
   const vis = Math.max(0, Math.min(1, springs.visible.value));
-  const under = active >= 0 || pressed ? Math.round(springs.x.value / (W || 1)) : -1;
+  const under = active >= 0 || pressed ? Math.round(lensX / (W || 1)) : -1;
   const lensScale = maps?.lens ? maps.lens.scale * (0.12 + 0.88 * Math.min(1, p)) : 0;
 
   return (
@@ -258,7 +264,7 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
             style={{
               width: W,
               opacity: vis,
-              transform: `translateX(${springs.x.value.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
+              transform: `translateX(${lensX.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
               background: `color-mix(in srgb, var(--lens-tint) ${Math.round(100 * (1 - 0.85 * Math.min(1, p)))}%, transparent)`,
               backdropFilter: maps ? 'url(#lg-lens) saturate(1.35) brightness(1.08)' : 'saturate(1.35) brightness(1.08)',
               ...(maps ? {} : { WebkitBackdropFilter: 'saturate(1.35) brightness(1.08)' }),
@@ -294,7 +300,14 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
         style={{ transform: `scale(${springs.avatar.value.toFixed(4)})` }}
       >
         <span className="glass-layer" style={material(maps ? 'lg-round' : null)} />
-        {user ? <Avatar user={user} size={48} /> : <Icon name="user" size={24} />}
+        {user?.photoUrl ? (
+          <Avatar user={user} size={48} />
+        ) : user ? (
+          // Без фото — инициалы прямо на стекле, без своей подложки: материал как у меню
+          <span className="tabbar__initials">{initials(user)}</span>
+        ) : (
+          <Icon name="user" size={24} />
+        )}
       </button>
     </nav>
   );

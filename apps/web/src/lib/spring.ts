@@ -27,12 +27,13 @@ export function responseSpring(response: number, dampingFraction: number): Sprin
  * Единая система движения приложения. Все анимации — CSS и JS — берут параметры отсюда:
  *  - interactive — элемент следует за пальцем (SwiftUI .interactiveSpring(response: 0.15, dampingFraction: 0.86));
  *  - standard — переходы без отскока: экраны, листы, смена цвета и прозрачности;
- *  - bouncy — отпускание, появление стекла, лайк, линза таб-бара (лёгкий отскок).
+ *  - bouncy — отпускание, появление стекла, лайк, линза таб-бара. Отскок 0.15 —
+ *    как у пресета Apple .snappy: живо, но без заметного вылета за цель.
  */
 export const SPRINGS = {
   interactive: responseSpring(0.15, 0.86),
   standard: spring(0.45, 0),
-  bouncy: spring(0.5, 0.25),
+  bouncy: spring(0.5, 0.15),
 } as const;
 
 /** Точное решение для перехода 0 → 1 из покоя (масса 1). */

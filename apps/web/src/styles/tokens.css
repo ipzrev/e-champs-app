@@ -46,6 +46,9 @@
   --text-2: #5e5e63;
   --text-3: #8e8e93;
   --separator: rgba(60, 60, 67, 0.16);
+  --search-bg: var(--fill);
+  --segmented-thumb: #ffffff;
+  --segmented-thumb-shadow: 0 2px 8px rgba(17, 17, 17, 0.1), 0 0 0 0.5px rgba(17, 17, 17, 0.04);
 
   --success: #177a3a;
   --success-soft: #ddf3e4;
@@ -95,6 +98,11 @@
   --text-2: #aeaeb2;
   --text-3: #8e8e93;
   --separator: rgba(84, 84, 88, 0.6);
+  /* Поиск чуть темнее подложки переключателя */
+  --search-bg: rgba(118, 118, 128, 0.16);
+  /* Как в iOS: выбранная плашка в тёмной теме светлее подложки */
+  --segmented-thumb: #5a5a5e;
+  --segmented-thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 
   --success: #4ccf75;
   --success-soft: rgba(76, 207, 117, 0.16);
@@ -112,4 +120,11 @@
   --glass-label: #ffffff;
   --glass-active: #6fd6dc;
   --lens-tint: rgba(63, 193, 201, 0.28);
+}
+
+/* Узкие экраны (до 380 px): меню на ступень ниже по сетке, чтобы подписи помещались целиком */
+@media (max-width: 380px) {
+  :root {
+    --tabbar-h: 56px;
+  }
 }

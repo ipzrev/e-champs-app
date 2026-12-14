@@ -64,7 +64,7 @@ function ProfileForm({ initial }: { initial: NonNullable<ReturnType<typeof useMe
           <SelectField
             label="Основной вид спорта"
             value={form.sport}
-            onChange={set('sport')}
+            onChange={(v) => set('sport')({ target: { value: v } })}
             options={[{ value: '', label: 'Не выбран' }, ...SPORTS.map((s) => ({ value: s, label: s }))]}
           />
           <TextField label="Клуб или команда" value={form.club} onChange={set('club')} maxLength={120} />

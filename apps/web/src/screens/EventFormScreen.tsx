@@ -198,7 +198,7 @@ function EventForm({ event, organizations }: { event: EventDetails | null; organ
               label="Организатор"
               value={form.organizationId}
               options={organizations}
-              onChange={(e) => set('organizationId', e.target.value)}
+              onChange={(v) => set('organizationId', v)}
               error={errors.organizationId}
             />
           )}
@@ -214,7 +214,7 @@ function EventForm({ event, organizations }: { event: EventDetails | null; organ
             label="Вид спорта"
             value={form.sport}
             options={SPORTS.map((s) => ({ value: s, label: s }))}
-            onChange={(e) => set('sport', e.target.value as Sport)}
+            onChange={(v) => set('sport', v as Sport)}
           />
           <TextArea
             label="Описание"

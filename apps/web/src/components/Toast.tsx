@@ -42,9 +42,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((t) => (
           <div key={t.id} className={`toast glass glass-appear toast--${t.kind}`}>
             <span className="toast__icon">
-              <Icon name={t.kind === 'error' ? 'alert' : t.kind === 'success' ? 'check' : 'info'} size={20} />
+              <Icon
+                name={t.kind === 'error' ? 'exclaim' : t.kind === 'success' ? 'check' : 'infoMark'}
+                size={16}
+                strokeWidth={3}
+              />
             </span>
-            {t.text}
+            <span className="toast__text">{t.text}</span>
           </div>
         ))}
       </div>
