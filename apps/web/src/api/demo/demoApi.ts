@@ -72,7 +72,7 @@ export class DemoApi implements ApiClient {
       this.state = saved;
       return;
     }
-    this.state = await seedDemo(this.platform.user, (blob) => this.saveFile(blob));
+    this.state = seedDemo(this.platform.user);
     await this.persist();
   }
 
@@ -137,7 +137,7 @@ export class DemoApi implements ApiClient {
       firstName: u.firstName,
       lastName: u.lastName,
       username: u.username,
-      photoUrl: u.photoUrl,
+      photoUrl: this.fileUrl(u.photoUrl),
       city: u.city,
       sport: u.sport,
     };
@@ -280,8 +280,9 @@ export class DemoApi implements ApiClient {
 
   updateProfile: ApiClient['updateProfile'] = (input) =>
     this.op(() => {
-      const data = parse(profileUpdateSchema, input);
+      const { photoUrl, ...data } = parse(profileUpdateSchema, input);
       Object.assign(this.currentUser, data);
+      if (photoUrl !== undefined) this.currentUser.photoUrl = photoUrl ? this.fileRef(photoUrl) : null;
       return this.profile(this.currentUser);
     }, true);
 
@@ -353,6 +354,8 @@ export class DemoApi implements ApiClient {
   };
 
   uploadLogo: ApiClient['uploadLogo'] = this.uploadPoster;
+
+  uploadAvatar: ApiClient['uploadAvatar'] = this.uploadPoster;
 
   // ---------- Мероприятия ----------
 

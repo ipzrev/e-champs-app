@@ -19,6 +19,8 @@ export const profileUpdateSchema = z.object({
   sport: optionalText(40),
   club: optionalText(120),
   bio: optionalText(500),
+  /** Своё фото профиля: URL загруженного файла; null — вернуть фото из мессенджера; не передано — не менять. */
+  photoUrl: z.string().max(500).nullable().optional(),
 });
 export type ProfileUpdateInput = z.input<typeof profileUpdateSchema>;
 

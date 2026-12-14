@@ -69,6 +69,8 @@ export class HttpApi implements ApiClient {
     (await this.upload<{ url: string }>('/api/uploads/poster', file, 'poster.jpg')).url;
   uploadLogo: ApiClient['uploadLogo'] = async (file) =>
     (await this.upload<{ url: string }>('/api/uploads/logo', file, 'logo.jpg')).url;
+  uploadAvatar: ApiClient['uploadAvatar'] = async (file) =>
+    (await this.upload<{ url: string }>('/api/uploads/avatar', file, 'avatar.jpg')).url;
 
   events: ApiClient['events'] = (query: EventListQuery) => {
     const params = new URLSearchParams();

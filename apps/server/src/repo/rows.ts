@@ -20,6 +20,7 @@ export interface UserRow {
   club: string | null;
   bio: string | null;
   profile_edited: number;
+  photo_custom: number;
   created_at: string;
 }
 

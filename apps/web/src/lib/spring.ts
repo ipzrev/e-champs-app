@@ -23,18 +23,16 @@ export function responseSpring(response: number, dampingFraction: number): Sprin
   return spring(response, 1 - dampingFraction);
 }
 
-/** Пресеты, совпадающие с системными анимациями SwiftUI. */
+/**
+ * Единая система движения приложения. Все анимации — CSS и JS — берут параметры отсюда:
+ *  - interactive — элемент следует за пальцем (SwiftUI .interactiveSpring(response: 0.15, dampingFraction: 0.86));
+ *  - standard — переходы без отскока: экраны, листы, смена цвета и прозрачности;
+ *  - bouncy — отпускание, появление стекла, лайк, линза таб-бара (лёгкий отскок).
+ */
 export const SPRINGS = {
-  /** .interactiveSpring(response: 0.15, dampingFraction: 0.86) — следование за пальцем. */
   interactive: responseSpring(0.15, 0.86),
-  /** .smooth — без отскока. */
-  smooth: spring(0.5, 0),
-  /** .snappy — небольшой отскок. */
-  snappy: spring(0.5, 0.15),
-  /** .bouncy — заметный отскок. */
-  bouncy: spring(0.5, 0.3),
-  /** Переходы экранов: быстрый smooth. */
-  push: spring(0.42, 0),
+  standard: spring(0.45, 0),
+  bouncy: spring(0.5, 0.25),
 } as const;
 
 /** Точное решение для перехода 0 → 1 из покоя (масса 1). */

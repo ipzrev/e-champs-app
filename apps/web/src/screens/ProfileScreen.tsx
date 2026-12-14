@@ -7,6 +7,7 @@ import { fullName } from '@/lib/format';
 import { Screen } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
 import { Avatar, Button, Row, Section } from '@/components/ui';
+import { AvatarPicker } from '@/components/AvatarPicker';
 import { useToast } from '@/components/Toast';
 
 const PLATFORM_NAME = { telegram: 'Telegram', max: 'MAX', web: 'Браузер' } as const;
@@ -34,19 +35,19 @@ export function ProfileScreen() {
   return (
     <Screen title="Профиль" largeTitle={false}>
       <div className="profile-head">
-        <Avatar user={user} size={96} />
+        <AvatarPicker user={user} />
         <div className="profile-head__name">{fullName(user)}</div>
         <div className="profile-head__meta">
           {[user.username && `@${user.username}`, user.city, user.sport].filter(Boolean).join(' · ') || 'Расскажите о себе в профиле'}
         </div>
-        <div style={{ marginTop: 14 }}>
+        <div className="profile-head__actions">
           <Button variant="tinted" size="md" icon="edit" onClick={() => navigate('/profile/edit')}>
             Редактировать
           </Button>
         </div>
       </div>
 
-      <div className="card counters" style={{ marginTop: 20 }}>
+      <div className="card counters">
         <button type="button" onClick={() => navigate('/registrations')}>
           <b>{stats.registrations}</b>
           <span>заявок</span>
@@ -73,7 +74,7 @@ export function ProfileScreen() {
         <div className="list">
           {organizations.map((o) => (
             <button type="button" className="row" key={o.id} onClick={() => navigate(`/org/${o.id}`)}>
-              <Avatar user={{ name: o.name, logoUrl: o.logoUrl }} size={36} square />
+              <Avatar user={{ name: o.name, logoUrl: o.logoUrl }} size={40} square />
               <span className="row__main">
                 <span className="row__title" style={{ display: 'block' }}>
                   {o.name}

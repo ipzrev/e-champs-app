@@ -54,19 +54,27 @@ function RefractionFilter({ id, map, scale }: { id: string; map: { url: string; 
   );
 }
 
-const glassBackdrop = (filterId: string | null, extra = 'saturate(1.8) brightness(1.06)') =>
-  filterId ? `blur(1px) url(#${filterId}) ${extra}` : `blur(2px) ${extra}`;
+/** Единый материал меню: преломление края (где поддерживается) + размытие фона для читаемости. */
+const glassBackdrop = (filterId: string | null) =>
+  filterId ? `url(#${filterId}) var(--glass-backdrop)` : 'var(--glass-backdrop)';
 
-const RIM =
-  'inset 0 1px 0 var(--glass-rim), inset 0 -1px 1px var(--glass-rim-2), inset 0 0 0 0.5px var(--glass-rim-2), var(--shadow-float)';
+const RIM = 'var(--glass-shadow)';
+
+function material(filterId: string | null, tinted = false) {
+  return {
+    background: tinted ? 'var(--glass-bg-tinted)' : 'var(--glass-bg)',
+    backdropFilter: glassBackdrop(filterId),
+    ...(filterId ? {} : { WebkitBackdropFilter: glassBackdrop(null) }),
+    boxShadow: RIM,
+  };
+}
 
 export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarActive, user }: Props) {
   const capsuleRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  const [height, setHeight] = useState(62);
+  const [height, setHeight] = useState(64);
   const [, force] = useState(0);
   const [pressed, setPressed] = useState(false);
-  const [glowX, setGlowX] = useState(0);
   const svgOk = useMemo(() => supportsSvgBackdrop(), []);
   const reduce = prefersReducedMotion();
 
@@ -80,7 +88,7 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
       press: new SpringValue(0, SPRINGS.interactive),
       plus: new SpringValue(1, SPRINGS.bouncy),
       avatar: new SpringValue(1, SPRINGS.bouncy),
-      visible: new SpringValue(active >= 0 ? 1 : 0, SPRINGS.smooth),
+      visible: new SpringValue(active >= 0 ? 1 : 0, SPRINGS.standard),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -106,7 +114,7 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
     if (!W || drag.current) return;
     if (active >= 0) springs.x.target = active * W;
     springs.visible.target = active >= 0 ? 1 : 0;
-    springs.x.params = reduce ? SPRINGS.smooth : SPRINGS.bouncy;
+    springs.x.params = reduce ? SPRINGS.standard : SPRINGS.bouncy;
     loop.kick();
   }, [active, W, springs, loop, reduce]);
 
@@ -132,13 +140,12 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     const lx = localX(e);
     drag.current = { id: e.pointerId, lastIndex: Math.round(fingerTarget(lx) / W) };
-    springs.x.params = reduce ? SPRINGS.smooth : SPRINGS.interactive;
+    springs.x.params = reduce ? SPRINGS.standard : SPRINGS.interactive;
     springs.x.target = fingerTarget(lx);
     springs.press.params = SPRINGS.interactive;
     springs.press.target = reduce ? 0 : 1;
     springs.visible.target = 1;
     setPressed(true);
-    setGlowX(lx);
     platform.haptic.impact('light');
     loop.kick();
   };
@@ -152,7 +159,6 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
       drag.current.lastIndex = idx;
       platform.haptic.selection();
     }
-    setGlowX(lx);
     loop.kick();
   };
 
@@ -161,13 +167,13 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
       if (!drag.current) return;
       const idx = Math.round(springs.x.target / W);
       drag.current = null;
-      springs.x.params = reduce ? SPRINGS.smooth : SPRINGS.bouncy;
-      springs.press.params = reduce ? SPRINGS.smooth : SPRINGS.bouncy;
+      springs.x.params = reduce ? SPRINGS.standard : SPRINGS.bouncy;
+      springs.press.params = reduce ? SPRINGS.standard : SPRINGS.bouncy;
       springs.press.target = 0;
       setPressed(false);
       if (commit) {
         springs.x.target = idx * W;
-        if (idx !== active) onSelect(idx);
+        onSelect(idx);
       } else {
         springs.x.target = Math.max(0, active) * W;
         springs.visible.target = active >= 0 ? 1 : 0;
@@ -205,7 +211,7 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
   const lensScale = maps?.lens ? maps.lens.scale * (0.12 + 0.88 * Math.min(1, p)) : 0;
 
   return (
-    <nav className="tabbar" aria-label="Основная навигация">
+    <nav className="tabbar glass-appear-group" aria-label="Основная навигация">
       {maps?.bar && maps.lens && maps.round && (
         <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
           <defs>
@@ -225,15 +231,7 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
         onPointerCancel={() => finish(false)}
         style={{ transform: `scale(${(1 + 0.02 * p).toFixed(4)}, ${(1 - 0.02 * p).toFixed(4)})` }}
       >
-        <div
-          className="tabbar__glass"
-          style={{
-            background: 'var(--glass-tint)',
-            backdropFilter: glassBackdrop(maps ? 'lg-bar' : null),
-            ...(maps ? {} : { WebkitBackdropFilter: glassBackdrop(null) }),
-            boxShadow: RIM,
-          }}
-        />
+        <div className="tabbar__glass" style={material(maps ? 'lg-bar' : null)} />
         <div className="tabbar__tabs" role="tablist">
           {tabs.map((t, i) => (
             <button
@@ -245,10 +243,10 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
               style={i === under && i !== active ? { color: 'var(--glass-active)' } : undefined}
               onClick={(e) => {
                 // Указатель обрабатывается на капсуле; клик с клавиатуры — здесь
-                if (e.detail === 0 && i !== active) onSelect(i);
+                if (e.detail === 0) onSelect(i);
               }}
             >
-              <Icon name={t.icon} size={24} strokeWidth={i === active ? 2.3 : 2} />
+              <Icon name={t.icon} size={24} strokeWidth={i === active ? 2.25 : 2} />
               <span className="tabbar__label">{t.label}</span>
             </button>
           ))}
@@ -268,16 +266,6 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
             }}
           />
         )}
-        <div className="tabbar__glow" aria-hidden="true">
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              opacity: Math.min(1, p),
-              background: `radial-gradient(circle 80px at ${Math.round(glowX)}px 50%, rgba(255,255,255,.3), rgba(255,255,255,0) 70%)`,
-            }}
-          />
-        </div>
       </div>
 
       <button
@@ -290,15 +278,8 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
         onClick={onPlus}
         style={{ transform: `scale(${springs.plus.value.toFixed(4)})` }}
       >
-        <span
-          className="glass-layer"
-          style={{
-            backdropFilter: glassBackdrop(maps ? 'lg-round' : null, 'saturate(1.6)'),
-            ...(maps ? {} : { WebkitBackdropFilter: glassBackdrop(null, 'saturate(1.6)') }),
-            boxShadow: RIM,
-          }}
-        />
-        <Icon name="plus" size={28} strokeWidth={2.4} />
+        <span className="glass-layer" style={material(maps ? 'lg-round' : null, true)} />
+        <Icon name="plus" size={24} strokeWidth={2.5} />
       </button>
 
       <button
@@ -312,16 +293,8 @@ export function GlassTabBar({ tabs, active, onSelect, onPlus, onAvatar, avatarAc
         onClick={onAvatar}
         style={{ transform: `scale(${springs.avatar.value.toFixed(4)})` }}
       >
-        <span
-          className="glass-layer"
-          style={{
-            background: 'var(--glass-tint)',
-            backdropFilter: glassBackdrop(maps ? 'lg-round' : null),
-            ...(maps ? {} : { WebkitBackdropFilter: glassBackdrop(null) }),
-            boxShadow: RIM,
-          }}
-        />
-        {user ? <Avatar user={user} size={46} /> : <Icon name="user" size={26} />}
+        <span className="glass-layer" style={material(maps ? 'lg-round' : null)} />
+        {user ? <Avatar user={user} size={48} /> : <Icon name="user" size={24} />}
       </button>
     </nav>
   );

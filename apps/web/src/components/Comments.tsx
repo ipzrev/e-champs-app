@@ -29,21 +29,21 @@ export function CommentsSection({ eventId }: { eventId: string }) {
     <div className="list">
       {!comments.data ? (
         <div className="comment">
-          <Skeleton width={36} height={36} radius={18} />
+          <Skeleton width={36} height={36} radius={24} />
           <div style={{ flex: 1 }}>
-            <Skeleton width="40%" height={14} />
-            <div style={{ height: 6 }} />
-            <Skeleton width="80%" height={14} />
+            <Skeleton width="40%" height={16} />
+            <div style={{ height: 8 }} />
+            <Skeleton width="80%" height={16} />
           </div>
         </div>
       ) : list.length === 0 ? (
-        <p className="row__sub" style={{ padding: '14px 16px 4px', margin: 0 }}>
+        <p className="row__sub" style={{ padding: '16px 16px 8px', margin: 0 }}>
           Задайте вопрос организатору или другим участникам.
         </p>
       ) : (
         <>
           {list.length > visible.length && (
-            <button type="button" className="section__link" style={{ padding: '12px 16px 0' }} onClick={() => setExpanded(true)}>
+            <button type="button" className="section__link" style={{ padding: '8px 16px 0' }} onClick={() => setExpanded(true)}>
               Показать все ({list.length})
             </button>
           )}
@@ -55,7 +55,7 @@ export function CommentsSection({ eventId }: { eventId: string }) {
                 aria-label={fullName(c.user)}
                 onClick={() => navigate(`/user/${c.user.id}`)}
               >
-                <Avatar user={c.user} size={36} />
+                <Avatar user={c.user} size={40} />
               </button>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="comment__head">

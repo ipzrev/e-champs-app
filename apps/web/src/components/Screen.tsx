@@ -2,6 +2,7 @@ import { createContext, useContext, useLayoutEffect, useRef, useState, type Reac
 import { useLocation, useNavigate } from 'react-router';
 import { platform } from '@/platform';
 import { Icon } from './Icon';
+import { GlassButton } from './Glass';
 
 /** Класс анимации экрана (push/pop/fade) задаётся маршрутизатором приложения. */
 export const ScreenTransitionContext = createContext<string>('screen--fade');
@@ -27,17 +28,12 @@ interface ScreenProps {
   children: ReactNode;
 }
 
-export function BackButton({ onMedia }: { onMedia?: boolean }) {
+export function BackButton() {
   const navigate = useNavigate();
   return (
-    <button
-      type="button"
-      className={`glass-circle glass${onMedia ? ' glass-circle--on-media' : ''}`}
-      aria-label="Назад"
-      onClick={() => navigate(-1)}
-    >
-      <Icon name="chevronLeft" size={22} strokeWidth={2.4} />
-    </button>
+    <GlassButton aria-label="Назад" onClick={() => navigate(-1)}>
+      <Icon name="chevronLeft" size={24} strokeWidth={2.25} />
+    </GlassButton>
   );
 }
 
@@ -52,13 +48,13 @@ export function Screen({ title, largeTitle = true, back, right, hero, noTabbar, 
     const saved = scrollPositions.get(key);
     if (saved && ref.current) {
       ref.current.scrollTop = saved;
-      setScrolled(saved > 30);
+      setScrolled(saved > 32);
     }
   }, [key]);
 
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
     scrollPositions.set(key, e.currentTarget.scrollTop);
-    const threshold = hero ? 260 : largeTitle ? 30 : 4;
+    const threshold = hero ? 256 : largeTitle ? 32 : 8;
     const next = e.currentTarget.scrollTop > threshold;
     if (next !== scrolled) setScrolled(next);
   };

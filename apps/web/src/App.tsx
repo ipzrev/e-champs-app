@@ -37,7 +37,7 @@ const isModal = (path: string) => MODAL_PATTERNS.some((p) => matchPath(p, path))
 
 const THEME = {
   light: { bg: '#F2F2F7', bottomBar: '#F2F2F7' },
-  dark: { bg: '#000000', bottomBar: '#000000' },
+  dark: { bg: '#111111', bottomBar: '#111111' },
 };
 
 function useTheme() {
@@ -134,8 +134,11 @@ function Shell() {
             tabs={TABS}
             active={active}
             onSelect={(i) => {
+              const path = TABS[i]!.path;
+              // Повторное нажатие на раздел с вложенного экрана возвращает к его началу (как в iOS)
+              if (location.pathname === path) return;
               platform.haptic.selection();
-              navigate(TABS[i]!.path, { replace: !isRoot ? false : true });
+              navigate(path, { replace: isRoot });
             }}
             onPlus={() => navigate('/create')}
             onAvatar={() => location.pathname !== '/profile' && navigate('/profile', { replace: isRoot })}

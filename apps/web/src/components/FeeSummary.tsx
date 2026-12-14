@@ -24,7 +24,7 @@ export function FeeSummary({ totals }: { totals: FeeTotals }) {
           className="progress progress--split"
           role="img"
           aria-label={`Оплатили ${totals.paid}, не оплатили ${totals.unpaid}, бесплатно ${totals.free}`}
-          style={{ height: 10, borderRadius: 5 }}
+          style={{ height: 8, borderRadius: 4 }}
         >
           <div className="progress__bar" style={{ width: `${(totals.paid / total) * 100}%` }} />
           <div className="progress__bar progress__bar--warning" style={{ width: `${(totals.unpaid / total) * 100}%` }} />
@@ -47,7 +47,7 @@ export function FeeSummary({ totals }: { totals: FeeTotals }) {
           )}
         </div>
       </div>
-      <div className="stat-grid" style={{ marginTop: 10 }}>
+      <div className="stat-grid">
         <div className="stat">
           <div className="stat__label">Участники</div>
           <div className="stat__value">{totals.participants}</div>

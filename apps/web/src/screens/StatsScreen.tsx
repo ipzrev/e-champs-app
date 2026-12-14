@@ -38,7 +38,7 @@ export function StatsScreen() {
   return (
     <Screen title="Статистика">
       {orgs.length > 1 && (
-        <div className="chips" style={{ marginBottom: 14 }} role="group" aria-label="Организация">
+        <div className="chips" style={{ marginBottom: 24 }} role="group" aria-label="Организация">
           {orgs.map((o) => (
             <button key={o.id} type="button" className="chip" aria-pressed={o.id === orgId} onClick={() => setOrgId(o.id)}>
               {o.name}
@@ -51,9 +51,9 @@ export function StatsScreen() {
         <ErrorState error={stats.error} onRetry={() => void stats.refetch()} />
       ) : !stats.data ? (
         <>
-          <Skeleton height={150} radius={22} />
-          <div style={{ height: 10 }} />
-          <Skeleton height={90} radius={18} />
+          <Skeleton height={152} radius={24} />
+          <div style={{ height: 16 }} />
+          <Skeleton height={96} radius={24} />
         </>
       ) : (
         <>

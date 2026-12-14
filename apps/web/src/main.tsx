@@ -10,11 +10,15 @@ import { platform } from './platform';
 import { springCss, SPRINGS, prefersReducedMotion } from './lib/spring';
 import { App } from './App';
 
-// Переходы экранов и листов — пружина Apple, переведённая в CSS linear()
+// Единая система движения: точные пружины Apple, переведённые в CSS linear()
 if (CSS.supports('animation-timing-function', 'linear(0, 1)') && !prefersReducedMotion()) {
-  const { easing, duration } = springCss(SPRINGS.push);
-  document.documentElement.style.setProperty('--push-easing', easing);
-  document.documentElement.style.setProperty('--push-duration', `${duration}ms`);
+  const root = document.documentElement.style;
+  const standard = springCss(SPRINGS.standard);
+  const bouncy = springCss(SPRINGS.bouncy);
+  root.setProperty('--ease-standard', standard.easing);
+  root.setProperty('--dur-standard', `${standard.duration}ms`);
+  root.setProperty('--ease-bouncy', bouncy.easing);
+  root.setProperty('--dur-bouncy', `${bouncy.duration}ms`);
 }
 
 // Отступы под системные элементы клиента (полноэкранный режим Telegram)
@@ -30,7 +34,7 @@ window.Telegram?.WebApp?.onEvent('fullscreenChanged', applyInsets);
 
 document.documentElement.dataset.theme = platform.colorScheme;
 document.documentElement.dataset.platform = platform.kind;
-platform.init({ bg: platform.colorScheme === 'dark' ? '#000000' : '#F2F2F7', bottomBar: platform.colorScheme === 'dark' ? '#000000' : '#F2F2F7' });
+platform.init({ bg: platform.colorScheme === 'dark' ? '#111111' : '#F2F2F7', bottomBar: platform.colorScheme === 'dark' ? '#111111' : '#F2F2F7' });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

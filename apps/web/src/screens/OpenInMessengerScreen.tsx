@@ -15,7 +15,7 @@ export function OpenInMessengerScreen() {
           <p className="subtitle" style={{ margin: '0 auto 24px', maxWidth: 320 }}>
             Вход выполняется через ваш аккаунт Telegram или MAX — без паролей и регистрации.
           </p>
-          <div style={{ display: 'grid', gap: 10, maxWidth: 320, margin: '0 auto' }}>
+          <div style={{ display: 'grid', gap: 8, maxWidth: 320, margin: '0 auto' }}>
             {tg && (
               <a className="btn btn--primary btn--block" href={tg}>
                 Открыть в Telegram

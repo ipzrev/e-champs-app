@@ -24,7 +24,7 @@ export function OrganizationScreen() {
   if (!org.data) {
     return (
       <Screen title="Организация" back largeTitle={false}>
-        <Skeleton height={160} radius={22} />
+        <Skeleton height={160} radius={24} />
       </Screen>
     );
   }
@@ -71,7 +71,7 @@ export function OrganizationScreen() {
 
       <Section title="Ближайшие мероприятия">
         {!events.data ? (
-          <Skeleton height={150} radius={22} />
+          <Skeleton height={152} radius={24} />
         ) : upcoming.length === 0 ? (
           <div className="card">
             <EmptyState

@@ -207,6 +207,21 @@ test('полный сценарий: организация → мероприя
   assert.equal(patch.statusCode, 409);
 });
 
+test('своё фото профиля: загрузка, сохранение, не перезаписывается при входе', async () => {
+  const pic = multipart('me.jpg', 'image/jpeg', fakeJpeg(512, 512));
+  const up = await app.inject({ method: 'POST', url: '/api/uploads/avatar', headers: { authorization: ATH, ...pic.headers }, payload: pic.payload });
+  assert.equal(up.statusCode, 200, up.body);
+  const url = up.json().url as string;
+  const patched = await app.inject({ method: 'PATCH', url: '/api/me', headers: { authorization: ATH }, payload: { firstName: 'Спортсмен', photoUrl: url } });
+  assert.equal(patched.statusCode, 200, patched.body);
+  assert.equal(patched.json().photoUrl, url);
+  const again = await app.inject({ method: 'GET', url: '/api/me', headers: { authorization: ATH } });
+  assert.equal(again.json().user.photoUrl, url);
+  const wide = multipart('w.jpg', 'image/jpeg', fakeJpeg(800, 600));
+  const bad = await app.inject({ method: 'POST', url: '/api/uploads/avatar', headers: { authorization: ATH, ...wide.headers }, payload: wide.payload });
+  assert.equal(bad.statusCode, 400);
+});
+
 test('вебхук Telegram: секрет обязателен, оплата подтверждается', async () => {
   const noSecret = await app.inject({ method: 'POST', url: '/webhooks/telegram', payload: {} });
   assert.equal(noSecret.statusCode, 403);

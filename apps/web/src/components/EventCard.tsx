@@ -32,7 +32,7 @@ export function EventCard({
       ? `${event.participantsCount} из ${event.capacity}`
       : `${event.participantsCount} ${plural(event.participantsCount, ['участник', 'участника', 'участников'])}`;
   return (
-    <div style={{ position: 'relative' }} className="event-card-wrap">
+    <div className="event-card-wrap">
       <button type="button" className="event-card" onClick={onOpen}>
         <Poster url={event.posterUrl} title={event.title} />
         <span className="event-card__body">
@@ -66,7 +66,7 @@ export function EventCard({
           onToggleFavorite(!event.isFavorite);
         }}
       >
-        <Icon name="heart" size={22} filled={event.isFavorite} />
+        <Icon key={String(event.isFavorite)} name="heart" size={24} filled={event.isFavorite} className={event.isFavorite ? 'like-pop' : undefined} />
       </button>
     </div>
   );
@@ -75,12 +75,12 @@ export function EventCard({
 export function EventCardSkeleton() {
   return (
     <div className="event-card" aria-hidden="true">
-      <div className="poster skeleton" style={{ width: 104 }} />
+      <div className="poster skeleton" style={{ width: 96 }} />
       <div className="event-card__body" style={{ gap: 8 }}>
-        <div className="skeleton" style={{ width: 60, height: 12 }} />
-        <div className="skeleton" style={{ width: '90%', height: 18 }} />
-        <div className="skeleton" style={{ width: '70%', height: 14 }} />
-        <div className="skeleton" style={{ width: '40%', height: 14, marginTop: 'auto' }} />
+        <div className="skeleton" style={{ width: 64, height: 16 }} />
+        <div className="skeleton" style={{ width: '90%', height: 24 }} />
+        <div className="skeleton" style={{ width: '70%', height: 16 }} />
+        <div className="skeleton" style={{ width: '40%', height: 16, marginTop: 'auto' }} />
       </div>
     </div>
   );

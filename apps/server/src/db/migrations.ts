@@ -125,4 +125,8 @@ CREATE TABLE comments (
 CREATE INDEX comments_event ON comments(event_id, created_at);
 `,
   },
+  {
+    version: 2,
+    sql: `ALTER TABLE users ADD COLUMN photo_custom INTEGER NOT NULL DEFAULT 0;`,
+  },
 ];

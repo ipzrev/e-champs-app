@@ -75,7 +75,16 @@ export async function apiRoutes(app: FastifyInstance, deps: AppDeps) {
     startParam: req.auth.startParam,
   }));
 
-  app.patch('/api/me', async (req) => repo.updateProfile(req.auth.user.id, parse(profileUpdateSchema, req.body)));
+  app.patch('/api/me', async (req) => {
+    const { photoUrl, ...data } = parse(profileUpdateSchema, req.body);
+    const previous = repo.userRow(req.auth.user.id);
+    const photo = photoUrl === undefined ? undefined : ownFile(photoUrl);
+    const result = repo.updateProfile(req.auth.user.id, data, photo);
+    if (photo !== undefined && previous.photo_custom && previous.photo_url && previous.photo_url !== photo) {
+      await storage.remove(previous.photo_url);
+    }
+    return result;
+  });
 
   app.get<IdParams>('/api/users/:id', async (req) => repo.publicProfile(req.params.id));
 
@@ -120,6 +129,16 @@ export async function apiRoutes(app: FastifyInstance, deps: AppDeps) {
       throw badRequest(`Логотип — квадрат до ${LOGO_LIMITS.size}×${LOGO_LIMITS.size} px`);
     }
     const name = await storage.save(up.buffer, info.type === 'png' ? 'png' : 'jpg', 'logo');
+    return { url: storage.publicUrl(name) };
+  });
+
+  app.post('/api/uploads/avatar', async (req) => {
+    const up = await readUpload(req, LOGO_LIMITS.maxBytes);
+    const info = readImageInfo(up.buffer);
+    if (!info || info.width !== info.height || info.width > LOGO_LIMITS.size) {
+      throw badRequest(`Фото профиля — квадрат до ${LOGO_LIMITS.size}×${LOGO_LIMITS.size} px`);
+    }
+    const name = await storage.save(up.buffer, info.type === 'png' ? 'png' : 'jpg', 'avatar');
     return { url: storage.publicUrl(name) };
   });
 

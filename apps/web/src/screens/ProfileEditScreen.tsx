@@ -5,6 +5,7 @@ import { useMe, useUpdateProfile } from '@/hooks/queries';
 import { Screen } from '@/components/Screen';
 import { SelectField, TextArea, TextField } from '@/components/fields';
 import { Button, Section } from '@/components/ui';
+import { AvatarPicker } from '@/components/AvatarPicker';
 import { useToast } from '@/components/Toast';
 
 export function ProfileEditScreen() {
@@ -45,6 +46,12 @@ function ProfileForm({ initial }: { initial: NonNullable<ReturnType<typeof useMe
 
   return (
     <Screen title="Профиль" back noTabbar>
+      <div className="profile-head">
+        <AvatarPicker user={initial} size={96} />
+        <p className="caption" style={{ marginTop: 16 }}>
+          Нажмите на фото, чтобы заменить его
+        </p>
+      </div>
       <Section title="Личные данные">
         <div className="list">
           <TextField label="Имя" value={form.firstName} onChange={set('firstName')} error={error} maxLength={64} autoComplete="given-name" />

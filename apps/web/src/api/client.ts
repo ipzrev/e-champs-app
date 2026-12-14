@@ -48,6 +48,7 @@ export interface ApiClient {
 
   uploadPoster(file: Blob): Promise<string>;
   uploadLogo(file: Blob): Promise<string>;
+  uploadAvatar(file: Blob): Promise<string>;
 
   events(query: EventListQuery): Promise<EventSummary[]>;
   event(id: string): Promise<EventDetails>;

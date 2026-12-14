@@ -16,7 +16,7 @@ export function OrganizationFormScreen() {
   if (id && !org.data) {
     return (
       <Screen title="Организация" back noTabbar>
-        <Skeleton height={120} radius={22} />
+        <Skeleton height={120} radius={24} />
       </Screen>
     );
   }
@@ -81,7 +81,7 @@ function OrganizationForm({ org }: { org: Organization | null }) {
 
   return (
     <Screen title={org ? 'Организация' : 'Новая организация'} back noTabbar>
-      <div className="card card--pad" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div className="card card--pad" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <Avatar user={{ name: form.name || 'Организация', logoUrl: form.logoUrl }} size={72} square />
         <div style={{ flex: 1 }}>
           <b>Логотип</b>

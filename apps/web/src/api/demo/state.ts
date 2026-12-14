@@ -99,4 +99,5 @@ export interface DemoState {
   comments: DComment[];
 }
 
-export const DEMO_STATE_VERSION = 1;
+/** При изменении структуры или начальных данных увеличьте — демо-данные на устройствах пересоздадутся. */
+export const DEMO_STATE_VERSION = 2;

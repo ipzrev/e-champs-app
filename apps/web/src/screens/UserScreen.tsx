@@ -48,7 +48,7 @@ export function UserScreen() {
           <div className="list">
             {organizations.map((o) => (
               <button type="button" className="row" key={o.id} onClick={() => navigate(`/org/${o.id}`)}>
-                <Avatar user={{ name: o.name, logoUrl: o.logoUrl }} size={36} square />
+                <Avatar user={{ name: o.name, logoUrl: o.logoUrl }} size={40} square />
                 <span className="row__main">
                   <span className="row__title" style={{ display: 'block' }}>
                     {o.name}

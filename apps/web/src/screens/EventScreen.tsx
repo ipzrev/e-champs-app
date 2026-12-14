@@ -8,6 +8,7 @@ import { usePayment } from '@/hooks/usePayment';
 import { formatDateTime, formatEventDate, formatFee, fullName, plural } from '@/lib/format';
 import { shareEvent } from '@/lib/share';
 import { BackButton, Screen } from '@/components/Screen';
+import { GlassButton, GlassPanel } from '@/components/Glass';
 import { Poster } from '@/components/EventCard';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/Sheet';
@@ -36,11 +37,11 @@ export function EventScreen() {
   if (!event.data) {
     return (
       <Screen title="Мероприятие" back largeTitle={false}>
-        <div className="skeleton" style={{ aspectRatio: '4 / 5', borderRadius: 22 }} />
+        <div className="skeleton" style={{ aspectRatio: '4 / 5', borderRadius: 24 }} />
+        <div style={{ height: 24 }} />
+        <Skeleton width="80%" height={32} />
         <div style={{ height: 16 }} />
-        <Skeleton width="80%" height={28} />
-        <div style={{ height: 10 }} />
-        <Skeleton width="50%" height={18} />
+        <Skeleton width="50%" height={24} />
       </Screen>
     );
   }
@@ -117,23 +118,24 @@ function EventView({ event }: { event: EventDetails }) {
     <div className="hero">
       <Poster url={event.posterUrl} title={event.title} />
       <div className="hero__controls">
-        {!platform.hasNativeBack && <BackButton onMedia />}
+        {!platform.hasNativeBack && <BackButton />}
         <div className="hero__controls-right">
-          <button type="button" className="glass-circle glass glass-circle--on-media" aria-label="Поделиться" onClick={onShare}>
-            <Icon name="share" size={20} />
-          </button>
-          <button
-            type="button"
-            className="glass-circle glass glass-circle--on-media"
+          <GlassButton aria-label="Поделиться" onClick={onShare}>
+            <Icon name="share" size={24} />
+          </GlassButton>
+          <GlassButton
             aria-pressed={event.isFavorite}
             aria-label={event.isFavorite ? 'Убрать из избранного' : 'В избранное'}
-            onClick={() => {
-              platform.haptic.impact('light');
-              fav.mutate({ id: event.id, on: !event.isFavorite }, { onError: (e) => toast.error(e) });
-            }}
+            onClick={() => fav.mutate({ id: event.id, on: !event.isFavorite }, { onError: (e) => toast.error(e) })}
           >
-            <Icon name="heart" size={21} filled={event.isFavorite} />
-          </button>
+            <Icon
+              key={String(event.isFavorite)}
+              name="heart"
+              size={24}
+              filled={event.isFavorite}
+              className={event.isFavorite ? 'like-pop' : undefined}
+            />
+          </GlassButton>
         </div>
       </div>
     </div>
@@ -143,7 +145,7 @@ function EventView({ event }: { event: EventDetails }) {
     <Screen title={event.title} hero={hero} largeTitle={false}>
       <div className="event-head">
         <button type="button" className="org-link" onClick={() => navigate(`/org/${event.organization.id}`)}>
-          <Avatar user={{ name: event.organization.name, logoUrl: event.organization.logoUrl }} size={28} square />
+          <Avatar user={{ name: event.organization.name, logoUrl: event.organization.logoUrl }} size={32} square />
           <span>{event.organization.name}</span>
           <Icon name="chevronRight" size={16} />
         </button>
@@ -246,7 +248,7 @@ function EventView({ event }: { event: EventDetails }) {
         <button
           type="button"
           className="card card--pad"
-          style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', border: 0, textAlign: 'left', color: 'inherit' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 16, width: '100%', border: 0, textAlign: 'left', color: 'inherit' }}
           onClick={() => navigate(`/event/${event.id}/participants`)}
           disabled={event.participantsCount === 0}
         >
@@ -256,7 +258,7 @@ function EventView({ event }: { event: EventDetails }) {
             <>
               <span className="avatar-stack">
                 {event.participantsPreview.slice(0, 5).map((u) => (
-                  <Avatar key={u.id} user={u} size={34} />
+                  <Avatar key={u.id} user={u} size={32} />
                 ))}
               </span>
               <span style={{ flex: 1, minWidth: 0 }}>
@@ -281,11 +283,11 @@ function EventView({ event }: { event: EventDetails }) {
         <CommentsSection eventId={event.id} />
       </Section>
 
-      <div style={{ height: 72 }} />
+      <div style={{ height: 80 }} />
 
       {dock &&
         createPortal(
-          <div className="action-bar glass">
+          <GlassPanel className="action-bar">
             <div className="action-bar__info">
               <div className="action-bar__label">
                 {block && !my ? REGISTRATION_BLOCK_TEXT[block] : my ? 'Ваша заявка' : 'Стартовый взнос'}
@@ -301,7 +303,7 @@ function EventView({ event }: { event: EventDetails }) {
               </div>
             </div>
             {cta()}
-          </div>,
+          </GlassPanel>,
           dock,
         )}
 

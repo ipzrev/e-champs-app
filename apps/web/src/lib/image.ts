@@ -47,7 +47,7 @@ export function drawCrop(
   const x = (outW - w) / 2 + offsetX * outW;
   const y = (outH - h) / 2 + offsetY * outH;
   ctx.imageSmoothingQuality = 'high';
-  ctx.fillStyle = '#000';
+  ctx.fillStyle = '#111111';
   ctx.fillRect(0, 0, outW, outH);
   ctx.drawImage(img, x, y, w, h);
   return { zoom, offsetX, offsetY };

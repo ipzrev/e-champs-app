@@ -73,7 +73,7 @@ export function EventStatsScreen() {
   if (!stats.data) {
     return (
       <Screen title="Статистика" back>
-        <Skeleton height={150} radius={22} />
+        <Skeleton height={152} radius={24} />
       </Screen>
     );
   }
@@ -116,14 +116,14 @@ export function EventStatsScreen() {
           )
         }
       >
-        <div className="chips" style={{ marginBottom: 12 }} role="group" aria-label="Статус оплаты">
+        <div className="chips" style={{ marginBottom: 16 }} role="group" aria-label="Статус оплаты">
           {filters.map((f) => (
             <button key={f.value} type="button" className="chip" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
               {f.label} · {f.count}
             </button>
           ))}
         </div>
-        <div className="search" role="search" style={{ marginBottom: 12 }}>
+        <div className="search" role="search" style={{ marginBottom: 16 }}>
           <Icon name="search" size={18} />
           <input type="search" placeholder="Поиск по имени" aria-label="Поиск по имени" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
@@ -147,7 +147,7 @@ export function EventStatsScreen() {
                 <span style={{ textAlign: 'right' }}>
                   <RegistrationPill status={p.status} paymentStatus={p.paymentStatus} />
                   {p.paymentStatus !== 'free' && (
-                    <span className="row__sub" style={{ display: 'block', marginTop: 4 }}>
+                    <span className="row__sub" style={{ display: 'block', marginTop: 8 }}>
                       {formatMoney(event.feeAmount)}
                     </span>
                   )}
@@ -162,7 +162,7 @@ export function EventStatsScreen() {
           Неоплаченные заявки не подтверждают участие. Напомните участникам об оплате — они увидят кнопку «Оплатить» в разделе «Заявки».
         </p>
       )}
-      <div style={{ height: 8 }} />
+      <div style={{ height: 24 }} />
       <Button variant="secondary" size="md" icon="flag" onClick={() => navigate(`/event/${event.id}`)}>
         Страница мероприятия
       </Button>

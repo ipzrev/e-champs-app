@@ -34,7 +34,7 @@ export function PosterPicker({ value, onChange, title }: { value: string | null;
       <div className="poster-picker__text">
         <b>Афиша</b>
         Единый формат: вертикальная 4:5, {POSTER.width}×{POSTER.height}. Загрузите изображение — кадр подберёте сами.
-        <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+        <div className="poster-picker__actions">
           <Button size="sm" variant="tinted" icon="upload" loading={uploading} onClick={() => input.current?.click()}>
             {value ? 'Заменить' : 'Загрузить'}
           </Button>

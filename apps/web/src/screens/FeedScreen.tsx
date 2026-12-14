@@ -98,11 +98,11 @@ export function FeedScreen() {
         )}
       </div>
 
-      <div style={{ marginTop: 12 }}>
+      <div style={{ marginTop: 16 }}>
         <Segmented label="Какие мероприятия показать" value={scope} options={SCOPES} onChange={setScope} />
       </div>
 
-      <div className="chips" style={{ marginTop: 12 }} role="group" aria-label="Вид спорта">
+      <div className="chips" style={{ marginTop: 16 }} role="group" aria-label="Вид спорта">
         <button type="button" className="chip" aria-pressed={sport === null} onClick={() => setSport(null)}>
           Все виды
         </button>
@@ -116,11 +116,11 @@ export function FeedScreen() {
       {events.isError ? (
         <ErrorState error={events.error} onRetry={() => void events.refetch()} />
       ) : !events.data ? (
-        <div style={{ marginTop: 22 }}>
+        <div style={{ marginTop: 32 }}>
           <EventCardSkeleton />
-          <div style={{ height: 12 }} />
+          <div style={{ height: 16 }} />
           <EventCardSkeleton />
-          <div style={{ height: 12 }} />
+          <div style={{ height: 16 }} />
           <EventCardSkeleton />
         </div>
       ) : events.data.length === 0 ? (
@@ -141,7 +141,18 @@ export function FeedScreen() {
           <EmptyState
             icon="flag"
             title={q || sport ? 'Ничего не нашлось' : 'Мероприятий пока нет'}
-            text={q || sport ? 'Попробуйте изменить запрос или фильтр.' : 'Создайте первое мероприятие кнопкой «+».'}
+            text={
+              q || sport
+                ? 'Попробуйте изменить запрос или фильтр.'
+                : 'Опубликуйте первый старт: афиша, взнос, документы и регистрация участников — всё в одном месте.'
+            }
+            action={
+              !q && !sport && (
+                <Button icon="plus" onClick={() => navigate('/create')}>
+                  Создать мероприятие
+                </Button>
+              )
+            }
           />
         )
       ) : (

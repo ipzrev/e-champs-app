@@ -28,7 +28,7 @@ export function ParticipantsScreen() {
           {event.data.title} · {count} {plural(count, ['участник', 'участника', 'участников'])}
         </p>
       )}
-      <div className="search" role="search" style={{ marginBottom: 14 }}>
+      <div className="search" role="search" style={{ marginBottom: 24 }}>
         <Icon name="search" size={18} />
         <input type="search" placeholder="Имя или город" aria-label="Поиск участников" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
@@ -40,7 +40,7 @@ export function ParticipantsScreen() {
             <div className="row" key={i}>
               <Skeleton width={40} height={40} radius={20} />
               <div style={{ flex: 1 }}>
-                <Skeleton width="50%" height={14} />
+                <Skeleton width="50%" height={16} />
               </div>
             </div>
           ))}
@@ -51,7 +51,7 @@ export function ParticipantsScreen() {
         <div className="list">
           {list.map((p, i) => (
             <button type="button" className="row" key={p.registrationId} onClick={() => navigate(`/user/${p.user.id}`)}>
-              <span className="row__value" style={{ width: 22, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+              <span className="row__value" style={{ width: 24, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                 {i + 1}
               </span>
               <Avatar user={p.user} size={40} />

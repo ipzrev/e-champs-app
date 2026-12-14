@@ -43,6 +43,7 @@ export const DOCUMENT_LIMITS = {
   accept: '.pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png',
 } as const;
 
+/** Логотип организации и фото профиля: квадрат до 512×512. */
 export const LOGO_LIMITS = {
   size: 512,
   maxBytes: 1024 * 1024,

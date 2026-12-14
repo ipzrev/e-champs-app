@@ -67,7 +67,7 @@ export function EventFormScreen() {
   if (editing && !existing.data) {
     return (
       <Screen title="Редактирование" back noTabbar>
-        <Skeleton height={140} radius={22} />
+        <Skeleton height={144} radius={24} />
       </Screen>
     );
   }

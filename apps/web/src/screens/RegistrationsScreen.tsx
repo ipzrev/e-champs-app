@@ -76,7 +76,7 @@ export function RegistrationsScreen() {
   return (
     <Screen title="Мои заявки">
       {due.length > 0 && (
-        <div className="card summary-card" style={{ marginBottom: 16 }}>
+        <div className="card summary-card" style={{ marginBottom: 24 }}>
           <div className="summary-card__top" style={{ marginBottom: 0 }}>
             <div>
               <div className="summary-card__big">{formatMoney(dueSum)}</div>
@@ -103,11 +103,11 @@ export function RegistrationsScreen() {
         ]}
       />
 
-      <div style={{ marginTop: 16 }}>
+      <div style={{ marginTop: 24 }}>
         {regs.isError ? (
           <ErrorState error={regs.error} onRetry={() => void regs.refetch()} />
         ) : !regs.data ? (
-          <div className="skeleton" style={{ height: 120, borderRadius: 22 }} />
+          <div className="skeleton" style={{ height: 128, borderRadius: 24 }} />
         ) : list.length === 0 ? (
           <EmptyState
             icon="ticket"

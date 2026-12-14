@@ -131,7 +131,7 @@ export function DocumentsSection({ eventId, documents, canManage }: { eventId: s
         </div>
       )}
       {canManage && (
-        <div style={{ marginTop: 10 }}>
+        <div style={{ marginTop: 16 }}>
           <Button variant="tinted" size="md" icon="upload" onClick={() => input.current?.click()}>
             Добавить документ
           </Button>
@@ -175,7 +175,7 @@ export function DocumentsSection({ eventId, documents, canManage }: { eventId: s
                 <EmptyState icon="file" title="Просмотр недоступен" text="Этот формат можно открыть после скачивания." />
               )}
             </div>
-            <div style={{ padding: '12px 16px 0' }}>
+            <div style={{ padding: '16px 24px 0' }}>
               <Button block icon="download" onClick={() => download(viewing)}>
                 Скачать
               </Button>

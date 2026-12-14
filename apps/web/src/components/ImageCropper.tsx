@@ -9,6 +9,8 @@ interface Props {
   outHeight: number;
   title: string;
   hint: string;
+  /** Круглая рамка (фото профиля); на выходе всё равно квадрат. */
+  round?: boolean;
   onCancel: () => void;
   onDone: (blob: Blob) => void;
 }
@@ -17,7 +19,7 @@ interface Props {
  * Полноэкранное кадрирование: перетаскивание, масштаб двумя пальцами или ползунком.
  * На выходе — JPEG строго заданного размера (единый формат афиши).
  */
-export function ImageCropper({ file, outWidth, outHeight, title, hint, onCancel, onDone }: Props) {
+export function ImageCropper({ file, outWidth, outHeight, title, hint, round, onCancel, onDone }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -116,7 +118,7 @@ export function ImageCropper({ file, outWidth, outHeight, title, hint, onCancel,
       <div className="cropper__stage">
         <div
           ref={frameRef}
-          className="cropper__frame"
+          className={`cropper__frame${round ? ' cropper__frame--round' : ''}`}
           style={{ aspectRatio: `${outWidth} / ${outHeight}`, width: `min(100%, calc((100vh - 260px) * ${outWidth / outHeight}))` }}
           onPointerDown={onDown}
           onPointerMove={onMove}

@@ -24,15 +24,15 @@ test('пружина с отскоком перелетает цель, smooth �
   let maxSmooth = 0;
   for (let t = 0; t < 1; t += 0.005) {
     maxBouncy = Math.max(maxBouncy, springPosition(SPRINGS.bouncy, t));
-    maxSmooth = Math.max(maxSmooth, springPosition(SPRINGS.smooth, t));
+    maxSmooth = Math.max(maxSmooth, springPosition(SPRINGS.standard, t));
   }
-  // ζ = 0.7 → перелёт e^(−πζ/√(1−ζ²)) ≈ 4.6 %
-  assert.ok(maxBouncy > 1.04 && maxBouncy < 1.05);
+  // bounce 0.25 → ζ = 0.75 → перелёт e^(−πζ/√(1−ζ²)) ≈ 2.8 %
+  assert.ok(maxBouncy > 1.025 && maxBouncy < 1.032);
   assert.ok(maxSmooth <= 1.0001);
 });
 
 test('CSS linear() начинается с 0 и заканчивается 1', () => {
-  const { easing, duration } = springCss(SPRINGS.push);
+  const { easing, duration } = springCss(SPRINGS.standard);
   assert.match(easing, /^linear\(0 0%, /);
   assert.match(easing, /, 1 100%\)$/);
   assert.ok(duration > 200 && duration < 1500);

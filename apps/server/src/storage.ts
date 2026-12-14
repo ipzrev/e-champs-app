@@ -8,7 +8,7 @@ import { newId } from './util/ids';
  * на S3-совместимое хранилище без изменения остального кода.
  */
 export interface FileStorage {
-  save(data: Buffer, ext: string, kind: 'poster' | 'logo' | 'doc'): Promise<string>;
+  save(data: Buffer, ext: string, kind: 'poster' | 'logo' | 'avatar' | 'doc'): Promise<string>;
   remove(fileName: string): Promise<void>;
   open(fileName: string): { stream: NodeJS.ReadableStream; size: number } | null;
   publicUrl(fileName: string): string;

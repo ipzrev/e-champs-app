@@ -95,16 +95,14 @@ export class Repository {
       .prepare('SELECT * FROM users WHERE platform = ? AND external_id = ?')
       .get(input.platform, input.externalId) as UserRow | undefined;
     if (existing) {
+      // Своё фото пользователя не перезаписываем фото из мессенджера
+      const photo = existing.photo_custom ? existing.photo_url : (input.photoUrl ?? existing.photo_url);
       if (existing.profile_edited) {
-        this.db
-          .prepare('UPDATE users SET username = ?, photo_url = COALESCE(?, photo_url) WHERE id = ?')
-          .run(input.username, input.photoUrl, existing.id);
+        this.db.prepare('UPDATE users SET username = ?, photo_url = ? WHERE id = ?').run(input.username, photo, existing.id);
       } else {
         this.db
-          .prepare(
-            'UPDATE users SET first_name = ?, last_name = ?, username = ?, photo_url = COALESCE(?, photo_url) WHERE id = ?',
-          )
-          .run(input.firstName, input.lastName, input.username, input.photoUrl, existing.id);
+          .prepare('UPDATE users SET first_name = ?, last_name = ?, username = ?, photo_url = ? WHERE id = ?')
+          .run(input.firstName, input.lastName, input.username, photo, existing.id);
       }
       return this.userRow(existing.id);
     }
@@ -145,7 +143,7 @@ export class Repository {
       firstName: u.first_name,
       lastName: u.last_name,
       username: u.username,
-      photoUrl: u.photo_url,
+      photoUrl: this.fileUrl(u.photo_url),
       city: u.city,
       sport: u.sport,
     };
@@ -155,13 +153,19 @@ export class Repository {
     return { ...this.toPublicUser(u), club: u.club, bio: u.bio, platform: u.platform, createdAt: u.created_at };
   }
 
-  updateProfile(userId: string, data: ProfileData): UserProfile {
+  /** photoFile: имя загруженного файла; null — убрать своё фото; undefined — не менять. */
+  updateProfile(userId: string, data: ProfileData, photoFile?: string | null): UserProfile {
     this.db
       .prepare(
         `UPDATE users SET first_name = ?, last_name = ?, city = ?, sport = ?, club = ?, bio = ?, profile_edited = 1
          WHERE id = ?`,
       )
       .run(data.firstName, data.lastName, data.city, data.sport, data.club, data.bio, userId);
+    if (photoFile !== undefined) {
+      this.db
+        .prepare('UPDATE users SET photo_url = ?, photo_custom = ? WHERE id = ?')
+        .run(photoFile, photoFile ? 1 : 0, userId);
+    }
     return this.toProfile(this.userRow(userId));
   }
 
